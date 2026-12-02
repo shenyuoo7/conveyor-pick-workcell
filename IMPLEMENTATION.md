@@ -3,8 +3,8 @@
 Run the deterministic event replay from the repo root.
 
 ```bash
-python portfolio/conveyor_cycle.py portfolio/events.json
-python -B -m unittest discover -s portfolio -v
+python conveyor_cycle.py events.json
+python -B -m unittest discover -s . -v
 ```
 
 The event and intent vocabulary follows the sequence in the Niryo conveyor example and its Python wrapper's `control_conveyor`, `vision_pick`, and `place` entry points. A sensor adapter would provide `present` and `clear`. A downstream verifier would supply `place_verified` separately from the wrapper command. The tool emits intent strings and uses synthetic events. It does not connect to an actuator or implement a hardware interlock.

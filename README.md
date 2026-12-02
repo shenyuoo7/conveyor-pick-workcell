@@ -1,8 +1,26 @@
-# Niryo Ned2 机械臂输送线上下料工作站
+# Niryo Ned2 输送上料工位控制逻辑回放系统
 
-小批量工位要把来料从皮带搬到料盘。漏检、夹空或工件未移走后再次触发，都会造成漏装、重复计数或工位停顿。
+围绕输送带上料、视觉确认与机械臂放置建立工位状态机。读取传感器及动作反馈事件，输出停带、请求检测、请求放置与复位后的启带指令序列，并给出已完成件数。
 
-[代码、样例和运行方式](portfolio/README.md)
+**[查看核心源码 · `conveyor_cycle.py`](conveyor_cycle.py)**
 
-原工程 https://github.com/NiryoRobotics/ned_ros ，对应提交为 `a9f54963b81f4ac094335b3f96b0e4fa727b8b74`。
-需要原工程接口的用例，请检出此版本，将本仓库的 portfolio 目录放在其根目录，再按项目说明运行。
+[test_portfolio.py](test_portfolio.py) · [events.json](events.json)
+
+## 快速运行
+
+在本仓库根目录运行。环境要求：Python 3.11 或更高版本。
+
+```sh
+python conveyor_cycle.py events.json
+python -B -m unittest discover -s . -v
+```
+
+## 验证范围
+
+回放合成工位事件，连续两次到料、随后一次放置确认，清件后恢复送料且只计一件。另一组先超时再收到放置确认，工位维持故障状态，计数为零。
+
+[输入格式、接口说明与更多用法](IMPLEMENTATION.md)
+
+## 接口与来源
+
+接口或数据格式参考 ned_ros。[来源与对应版本](UPSTREAM.md)
