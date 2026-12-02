@@ -1,0 +1,10 @@
+# -- Editable settings
+frame_rate:         30  # 15, 25 or 30
+camera_port:        -1
+
+flip_img: false
+
+is_active_rate: 2.0
+
+stream_compression_quality: 75
+debug_compression_quality: 80
