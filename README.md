@@ -1,10 +1,21 @@
 # Niryo Ned2 输送上料工位控制逻辑回放系统
 
-围绕输送带上料、视觉确认与机械臂放置建立工位状态机。读取传感器及动作反馈事件，输出停带、请求检测、请求放置与复位后的启带指令序列，并给出已完成件数。
+机械臂上下料时，工件可能一直挡住到料传感器，也可能在视觉识别或放置途中超时。Niryo Ned ROS 的 Python 接口负责启停输送带、按形状和颜色在指定工作区寻找抓取目标，以及将工件放到指定位置。机械臂的目标位姿由底层控制节点交给 MoveIt 规划。工位回放程序把传感器信号和动作反馈按发生顺序送入状态机，打印工位的最终状态、完成件数和按序发出的动作请求。输送带和机械臂的动作在这次回放中均以字符串表示，可在连接设备前复查控制顺序。
 
-## 回放输送带与机械臂交接
+## 一件工件何时计数
 
-运行环境为 Python 3.11 或更高版本。
+| 样例中的事件 | 工位响应 |
+| --- | --- |
+| `present` 连续两次 | 首次到料要求停带并请求视觉检测。工位已进入检测阶段，第二次到料不会触发第二次取件。 |
+| `vision_missing`、`vision_found` | 默认允许再识别一次。识别到目标后发出 `request_place`，此时完成件数仍为 0。 |
+| `place_verified`、`clear` | 收到放置确认才计为 1 件，等工件离开传感器后恢复送料。 |
+| 新的 `present`、`timeout` | 工位再次停带并请求检测，此次超时使工位进入 `fault`。已完成的第一件保留。 |
+
+放置确认单独作为输入，能区分「要求机械臂动作」与「已经完成交接」。故障状态下迟到的放置确认不会补记件数。恢复送料需要先清件再复位，中途若再次检测到来料，则需重新清件。回归用例也覆盖了只有复位信号时输送带保持停止的情况。
+
+## 重放八个工位事件
+
+从仓库根目录使用 Python 3.11 或以上版本运行。
 
 ```sh
 cd project-extensions/conveyor-pick-workcell
@@ -12,10 +23,4 @@ python conveyor_cycle.py events.json
 python -B -m unittest discover -s . -v
 ```
 
-回放合成工位事件，连续两次到料、随后一次放置确认，清件后恢复送料且只计一件。另一组先超时再收到放置确认，工位维持故障状态，计数为零。
-
-## 实现与文档
-
-- [查看核心源码 · conveyor_cycle.py](project-extensions/conveyor-pick-workcell/conveyor_cycle.py)
-- [机械臂指令](niryo_robot_arm_commander) · [硬件接入](niryo_robot_hardware_stack) · [仿真](niryo_robot_gazebo) · [启动配置](niryo_robot_bringup)
-- [接口、输入格式与示例](project-extensions/conveyor-pick-workcell/IMPLEMENTATION.md) · [Niryo Ned ROS 工程文档](README.upstream.md)
+`events.json` 的最终输出为 `state = fault`、`count = 1`。动作列表共七项，其中视觉检测请求出现三次，放置请求和启动输送带各出现一次。
