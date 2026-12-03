@@ -18,8 +18,4 @@ python -B -m unittest discover -s . -v
 
 - [查看核心源码 · conveyor_cycle.py](project-extensions/conveyor-pick-workcell/conveyor_cycle.py)
 - [机械臂指令](niryo_robot_arm_commander) · [硬件接入](niryo_robot_hardware_stack) · [仿真](niryo_robot_gazebo) · [启动配置](niryo_robot_bringup)
-- [接口、输入格式与示例](project-extensions/conveyor-pick-workcell/IMPLEMENTATION.md)
-
-## 开源组件与许可
-
-Niryo Ned ROS 提供机械臂驱动、运动控制与仿真。 [Niryo Ned ROS 固定版本](https://github.com/NiryoRobotics/ned_ros/tree/a9f54963b81f4ac094335b3f96b0e4fa727b8b74) · [构建文档](README.upstream.md) · [许可说明](LICENSE)
+- [接口、输入格式与示例](project-extensions/conveyor-pick-workcell/IMPLEMENTATION.md) · [Niryo Ned ROS 工程文档](README.upstream.md)
